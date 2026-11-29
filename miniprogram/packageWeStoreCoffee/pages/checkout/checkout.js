@@ -227,8 +227,24 @@ Page({
       wx.showToast({ title: '支付成功', icon: 'success' })
     }
 
+    const finishCancelled = (err) => {
+      const pending = Object.assign({}, order, {
+        status: 'pending',
+        payTime: '',
+        payMethod: ''
+      })
+      saveOrder(pending)
+      this.setData({ paying: false, paid: false, order: pending })
+      const cancelled = err && (err.errMsg || '').indexOf('cancel') !== -1
+      wx.showToast({
+        title: cancelled ? '支付已取消' : '支付失败，请重试',
+        icon: 'none'
+      })
+    }
+
     if (!wx.requestPayment) {
-      finishPaid('mock')
+      this.setData({ paying: false })
+      wx.showToast({ title: '当前环境不支持支付', icon: 'none' })
       return
     }
     // 注意：以下为演示用占位参数
@@ -239,7 +255,7 @@ Page({
       signType: 'RSA',
       paySign: 'demo_sign',
       success: () => finishPaid('wxpay'),
-      fail: () => finishPaid('mock')
+      fail: (err) => finishCancelled(err)
     })
   },
 

@@ -5,6 +5,7 @@
   "scripts": {
     "init": "npm run sync && cd cloudfunctions/ && npm i --production && cd ../miniprogram/ && npm i --production",
     "lint": "eslint .",
+    "test": "jest",
     "wxss:transform-vars": "gulp transform-css-vars",
     "sync": "git submodule update --init --recursive",
     "pull": "git submodule foreach --recursive git pull origin",
